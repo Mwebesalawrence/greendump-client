@@ -24,7 +24,7 @@ export default function Login() {
 
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong');
+      setError(err.response?.data?.error || err.message || 'Something went wrong');
     }
   };
 

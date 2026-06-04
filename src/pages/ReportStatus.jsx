@@ -30,9 +30,9 @@ export default function ReportStatus() {
       });
 
       setMessage(`Report submitted. Total: ${res.data.total_points} points`);
-    } catch {
+    } catch (err) {
       setIsError(true);
-      setMessage('Failed to submit report.');
+      setMessage(err.response?.data?.error || err.message || 'Failed to submit report.');
       setReporting(false);
     }
   };
