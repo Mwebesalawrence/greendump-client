@@ -8,6 +8,7 @@ import BinsList from './pages/BinsList';
 import ReportStatus from './pages/ReportStatus';
 import Admin from './pages/Admin';
 import Leaderboard from './pages/Leaderboard';
+import './App.css';
 
 function ProtectedRoute({ children }) {
   const { user } = useContext(AuthContext);

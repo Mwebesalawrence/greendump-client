@@ -2,26 +2,37 @@ import { useEffect, useState } from 'react';
 import API from '../api/axios';
 import { AuthContext } from './authContextCore';
 
+export { AuthContext };
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem('token');
     const points = localStorage.getItem('points');
     const email = localStorage.getItem('email');
+    const role = localStorage.getItem('role') || 'user';
 
-    return token ? { token, points, email, role: 'user' } : null;
+    return token ? { token, points, email, role } : null;
   });
   const [checkingAuth, setCheckingAuth] = useState(() => Boolean(localStorage.getItem('token')));
 
   const login = async (email, password) => {
     const res = await API.post('/auth/login', { email, password });
-    const { token, points, role = 'user' } = res.data;
+    const authToken = res.data.token || res.data.accessToken || res.data.jwt;
+    const loggedInUser = res.data.user || {};
+    const userEmail = loggedInUser.email || res.data.email || email;
+    const points = loggedInUser.points ?? res.data.points ?? 0;
+    const role = loggedInUser.role || res.data.role || 'user';
 
-    localStorage.setItem('token', token);
+    if (!authToken) {
+      throw new Error('Login succeeded, but the server did not return a token.');
+    }
+
+    localStorage.setItem('token', authToken);
     localStorage.setItem('points', points);
-    localStorage.setItem('email', email);
+    localStorage.setItem('email', userEmail);
     localStorage.setItem('role', role);
 
-    setUser({ token, points, email, role });
+    setUser({ token: authToken, points, email: userEmail, role });
     setCheckingAuth(false);
   };
 
